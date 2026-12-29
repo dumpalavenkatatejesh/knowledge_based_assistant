@@ -38,5 +38,8 @@ Nothing yet in this version.
   invalid token, and a mobile-sized viewport
 - Docker Compose smoke test: health, signup, upload, ask, routing
 
-Not verified: a live Claude call, deployment to a hosting provider, and a PDF produced
+- Live Claude calls (`claude-opus-5-6`) through the running app: a question answered by a short
+  sample document, and one it could not answer, which the model correctly declined to guess
+
+Not verified: deployment to a hosting provider, and a PDF produced
 by real-world software (only a generated one-page PDF was tested).
