@@ -4,7 +4,8 @@
 
 - **Claude Code** (Anthropic, Claude Sonnet) as a coding agent with access to the
   terminal and a browser.
-- **Google Gemini** is the model the application calls at run time.
+- At run time the application calls **Claude**, **Google Gemini** or a local **Ollama** model,
+  chosen by configuration.
 
 ## How it was used
 
@@ -33,10 +34,10 @@ Nothing yet in this version.
 ## How correctness was verified
 
 - TypeScript strict type-check for server and client
-- 21 automated tests against a real MongoDB process, with the AI model mocked or stubbed
+- 25 automated tests against a real MongoDB process, with the AI model mocked or stubbed
 - Manual browser walkthrough: signup, upload, preview, ask, history, dashboard,
   invalid token, and a mobile-sized viewport
 - Docker Compose smoke test: health, signup, upload, ask, routing
 
-Not verified: a live Gemini call, deployment to a hosting provider, and a PDF produced
+Not verified: a live call to Claude, Gemini or Ollama, deployment to a hosting provider, and a PDF produced
 by real-world software (only a generated one-page PDF was tested).
