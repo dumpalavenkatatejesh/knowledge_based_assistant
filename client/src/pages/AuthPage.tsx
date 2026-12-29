@@ -7,6 +7,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
   const { authenticate, notice } = useAuth();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const signup = mode === 'signup';
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -39,23 +40,36 @@ export function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
           Email
           <input className="field mt-1" name="email" type="email" required autoComplete="email" />
         </label>
-        <label className="block text-sm">
-          Password
-          <input
-            className="field mt-1"
-            name="password"
-            type="password"
-            required
-            minLength={signup ? 8 : 1}
-            autoComplete={signup ? 'new-password' : 'current-password'}
-          />
-        </label>
+        <div className="text-sm">
+          <label htmlFor="password">Password</label>
+          <div className="relative mt-1">
+            <input
+              id="password"
+              className="field pr-16"
+              name="password"
+              type={showPassword ? 'text' : 'password'}
+              required
+              minLength={signup ? 8 : 1}
+              autoComplete={signup ? 'new-password' : 'current-password'}
+            />
+            {/* type="button" so that clicking it does not submit the form */}
+            <button
+              type="button"
+              className="absolute inset-y-0 right-0 cursor-pointer px-3 font-medium text-indigo-600"
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              aria-controls="password"
+              onClick={() => setShowPassword((shown) => !shown)}
+            >
+              {showPassword ? 'Hide' : 'Show'}
+            </button>
+          </div>
+        </div>
         <button className="btn w-full" disabled={busy}>
           {busy ? 'Please wait…' : signup ? 'Sign up' : 'Log in'}
         </button>
         <p className="text-center text-sm text-slate-500">
           {signup ? 'Already registered? ' : 'New here? '}
-          <Link className="text-indigo-600 hover:underline" to={signup ? '/login' : '/signup'} onClick={() => setError('')}>
+          <Link className="text-indigo-600 hover:underline" to={signup ? '/login' : '/signup'} onClick={() => (setError(''), setShowPassword(false))}>
             {signup ? 'Log in' : 'Create an account'}
           </Link>
         </p>
