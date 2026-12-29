@@ -8,9 +8,9 @@
 
 ## How I worked with it
 
-I gave the agent the assessment, and it produced the first working version: design, code,
-tests and documents. I then steered the choices below. I did this by instructing the agent,
-not by editing the code by hand.
+I used Claude Code to build the first version, including its design, code, tests and documents.
+I chose Claude as the AI provider and MongoDB Atlas as the database, and I directed the changes
+by instructing the agent.
 
 ## Decisions I made
 
