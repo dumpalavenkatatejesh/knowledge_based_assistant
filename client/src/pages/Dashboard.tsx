@@ -16,7 +16,7 @@ export function DashboardPage() {
     ['Total documents', data.totalDocuments, types || 'None yet'],
     ['Questions asked', data.totalQuestions, `${data.questionsThisWeek} in the last 7 days`],
     ['Storage used', formatBytes(data.storageBytes), 'Original file sizes'],
-    ['Avg. response', data.averageResponseMs ? `${(data.averageResponseMs / 1000).toFixed(1)} s` : '—', 'Time to answer'],
+    ['Avg. response', data.totalQuestions ? `${(data.averageResponseMs / 1000).toFixed(1)} s` : '—', 'Time to answer'],
   ];
 
   return (
