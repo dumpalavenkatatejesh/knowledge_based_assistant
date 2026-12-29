@@ -19,7 +19,11 @@ export function createApp() {
   const app = express();
   app.set('trust proxy', 1); // hosting platforms sit behind one reverse proxy
   app.use(helmet());
-  if (config.CORS_ORIGIN) app.use(cors({ origin: config.CORS_ORIGIN.split(',') }));
+  if (config.CORS_ORIGIN) {
+    // Browsers send origins without a trailing slash, which is easy to paste by mistake.
+    const origins = config.CORS_ORIGIN.split(',').map((o) => o.trim().replace(/\/+$/, ''));
+    app.use(cors({ origin: origins }));
+  }
   app.use(express.json({ limit: '100kb' }));
 
   const api = Router();
