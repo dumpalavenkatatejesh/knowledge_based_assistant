@@ -1,9 +1,23 @@
-import { model, Schema } from 'mongoose';
+import { model, Schema, type Types } from 'mongoose';
 
 export const DOC_TYPES = ['pdf', 'txt', 'md'] as const;
 export type DocType = (typeof DOC_TYPES)[number];
 
-const documentSchema = new Schema(
+export interface StoredDocument {
+  owner: Types.ObjectId;
+  name: string;
+  type: DocType;
+  size: number;
+  pageCount?: number;
+  charCount: number;
+  chunkCount: number;
+  uploadedAt: Date;
+  updatedAt: Date;
+}
+
+// The explicit interface is needed: Mongoose cannot infer field types
+// when the createdAt timestamp is renamed.
+const documentSchema = new Schema<StoredDocument>(
   {
     owner: { type: Schema.Types.ObjectId, ref: 'User', required: true },
     name: { type: String, required: true, maxlength: 255 },
@@ -18,4 +32,4 @@ const documentSchema = new Schema(
 
 documentSchema.index({ owner: 1, uploadedAt: -1 });
 
-export const DocumentModel = model('Document', documentSchema);
+export const DocumentModel = model<StoredDocument>('Document', documentSchema);
