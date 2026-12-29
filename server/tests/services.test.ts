@@ -78,3 +78,54 @@ describe('Gemini client', () => {
     expect(prompt.match(/<\/document>/g)).toHaveLength(1);
   });
 });
+
+describe('Claude and Ollama clients', () => {
+  const passages = [{ index: 0, text: 'hello' }];
+  const original = { ...config };
+  afterEach(() => {
+    Object.assign(config, original);
+    vi.unstubAllGlobals();
+  });
+
+  function use(settings: Partial<typeof config>, response: Response) {
+    Object.assign(config, settings);
+    const fetchMock = vi.fn().mockResolvedValue(response);
+    vi.stubGlobal('fetch', fetchMock);
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    return fetchMock;
+  }
+
+  const claude = { LLM_PROVIDER: 'claude', ANTHROPIC_API_KEY: 'test-key' } as const;
+  const message = (stop_reason: string, content: unknown[]) =>
+    Response.json({ type: 'message', role: 'assistant', model: 'claude-opus-5-6', stop_reason, content });
+  const sentBody = (fetchMock: ReturnType<typeof vi.fn>) => JSON.parse(String(fetchMock.mock.calls[0][1].body));
+
+  it('sends the system prompt to Claude and reads only the text blocks', async () => {
+    const fetchMock = use(
+      claude,
+      message('end_turn', [
+        { type: 'thinking', thinking: '', signature: 's' },
+        { type: 'text', text: 'Hi' },
+      ]),
+    );
+    await expect(askModel('a.txt', passages, 'q?')).resolves.toEqual({ answer: 'Hi', model: 'claude-opus-5-6' });
+    expect(sentBody(fetchMock)).toMatchObject({ model: 'claude-opus-5-6', fallbacks: 'default' });
+    expect(sentBody(fetchMock).system).toContain('<document>');
+  });
+
+  it('reports a Claude refusal', async () => {
+    use(claude, message('refusal', []));
+    await expect(askModel('a.txt', passages, 'q?')).rejects.toMatchObject({ code: 'AI_REFUSED' });
+  });
+
+  it('hides provider error details', async () => {
+    use(claude, Response.json({ type: 'error', error: { type: 'authentication_error', message: 'bad key' } }, { status: 401 }));
+    await expect(askModel('a.txt', passages, 'q?')).rejects.toMatchObject({ code: 'AI_UNAVAILABLE' });
+  });
+
+  it('calls Ollama with a larger context window', async () => {
+    const fetchMock = use({ LLM_PROVIDER: 'ollama' }, Response.json({ message: { content: 'Local' } }));
+    await expect(askModel('a.txt', passages, 'q?')).resolves.toMatchObject({ answer: 'Local' });
+    expect(sentBody(fetchMock)).toMatchObject({ stream: false, options: { num_ctx: 8192 } });
+  });
+});
