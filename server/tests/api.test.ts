@@ -150,3 +150,15 @@ describe('documents, questions, history and dashboard', () => {
     expect(res.body.error.code).toBe(code);
   });
 });
+
+// Keep this block last: it takes the database down.
+describe('database outage', () => {
+  it('responds 503 with a readable message', async () => {
+    const { token } = await signup('outage@example.com');
+    await mongo.stop();
+    const res = await request(app).get('/api/documents').set(auth(token));
+    expect(res.status).toBe(503);
+    expect(res.body.error.code).toBe('DATABASE_UNAVAILABLE');
+    expect((await request(app).get('/api/health')).status).toBe(503);
+  }, 30_000);
+});
