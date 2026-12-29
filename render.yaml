@@ -1,12 +1,11 @@
-# Render Blueprint for the API. The React app is deployed separately on Vercel.
+# Render Blueprint: one service serves both the API and the React app.
 services:
   - type: web
-    name: kb-assistant-api
+    name: kb-assistant
     runtime: node
     plan: free
-    rootDir: server
-    # Dev dependencies are needed to compile TypeScript.
-    buildCommand: npm ci --include=dev && npm run build
+    # Dev dependencies are needed to compile TypeScript and build the React app.
+    buildCommand: npm ci --include=dev --prefix client && npm ci --include=dev --prefix server && npm run build
     startCommand: npm start
     healthCheckPath: /api/health
     envVars:
@@ -24,6 +23,4 @@ services:
       - key: MONGODB_URI
         sync: false
       - key: ANTHROPIC_API_KEY
-        sync: false
-      - key: CORS_ORIGIN
         sync: false

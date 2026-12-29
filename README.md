@@ -72,17 +72,15 @@ Create a `.env` next to `docker-compose.yml` with `JWT_SECRET` and `ANTHROPIC_AP
 docker compose up --build         # http://localhost:4000
 ```
 
-### Deployment (API on Render, UI on Vercel)
+### Deployment (Render)
 
-1. **Render:** New, then Blueprint, and select this repository. It reads `render.yaml`. Enter
-   `MONGODB_URI` and `ANTHROPIC_API_KEY`. `CORS_ORIGIN` can be filled in after step 2.
-2. **Vercel:** import the same repository, set **Root Directory** to `client`, and add
-   `VITE_API_URL` = `https://<your-service>.onrender.com/api`, then deploy.
-3. **Render:** set `CORS_ORIGIN` to the Vercel address, for example `https://<your-app>.vercel.app`.
-4. **Atlas:** under Network Access, allow Render's outbound IP addresses.
+One Render service serves both the UI and the API.
+
+1. In Render choose New, then Blueprint, and select this repository. It reads `render.yaml`.
+2. Enter `MONGODB_URI` and `ANTHROPIC_API_KEY` when asked.
+3. In Atlas, under Network Access, allow Render's outbound IP addresses.
 
 Free Render services sleep when idle, so the first request can take up to a minute.
-The `Dockerfile` is an alternative that serves UI and API from one service.
 
 ### Tests
 
