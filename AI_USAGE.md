@@ -6,23 +6,30 @@
   terminal and a browser.
 - At run time the application calls the **Claude** API.
 
-## How it was used
+## How I worked with it
 
-I gave the agent the assessment email and document. It chose the design, wrote the code,
-tests and documentation, ran them, and made the commits in one session.
+I gave the agent the assessment, and it produced the first working version: design, code,
+tests and documents. I then steered the choices below. I did this by instructing the agent,
+not by editing the code by hand.
 
-## Example prompt
+## Decisions I made
 
-The prompt was the assessment text itself, pasted without further instructions.
+- **AI provider: Claude only.** The first version used Gemini. I asked about using my Claude
+  key or Ollama, then had Gemini and Ollama removed, on the agent's recommendation, to keep
+  one provider that I can explain.
+- **Database: MongoDB Atlas.** I moved from the local database to my own Atlas cluster.
+- **Credentials.** I set the API key and database password myself, in a file git ignores.
 
-## What was AI-generated
+## Choices the agent made
 
-All application code, tests, Docker files and documentation in the initial version.
-Third-party packages are listed in the two `package.json` files.
+BM25 keyword retrieval instead of embeddings, the database schema, JWT in `localStorage`,
+the project structure and the UI. The reasons and trade-offs are in ARCHITECTURE.md.
 
-## What I modified
+## Example prompts
 
-Nothing yet in this version.
+- The assessment text, pasted as the first prompt
+- "claude key i have or else can i use ollama"
+- "then why you added ollama and gemini"
 
 ## Where the AI got things wrong
 
@@ -32,14 +39,16 @@ Nothing yet in this version.
 
 ## How correctness was verified
 
+These checks were run by the agent:
+
 - TypeScript strict type-check for server and client
 - 23 automated tests against a real MongoDB process, with the AI model mocked or stubbed
-- Manual browser walkthrough: signup, upload, preview, ask, history, dashboard,
-  invalid token, and a mobile-sized viewport
-- Docker Compose smoke test: health, signup, upload, ask, routing
+- Browser walkthrough: signup, upload, preview, ask, history, dashboard, invalid token,
+  and a mobile-sized viewport
+- Docker Compose smoke test (run before the change to Claude only)
+- Live Claude calls (`claude-opus-5-6`): one question answered by a sample document, and one
+  it could not answer, where the model said so instead of guessing
+- Connection to MongoDB Atlas
 
-- Live Claude calls (`claude-opus-5-6`) through the running app: a question answered by a short
-  sample document, and one it could not answer, which the model correctly declined to guess
-
-Not verified: deployment to a hosting provider, and a PDF produced
-by real-world software (only a generated one-page PDF was tested).
+Not verified: deployment to a hosting provider, and a PDF produced by real-world software
+(only a generated one-page PDF was tested).
