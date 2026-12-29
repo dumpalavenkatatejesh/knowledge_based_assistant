@@ -35,7 +35,7 @@ cp server/.env.example server/.env      # then fill in JWT_SECRET and ANTHROPIC_
 |---|---|---|---|
 | `JWT_SECRET` | yes | | Token signing key, at least 32 characters |
 | `MONGODB_URI` | no | `mongodb://127.0.0.1:27017/kb-assistant` | Database connection |
-| `LLM_PROVIDER` | no | `claude` | `claude` or `mock` |
+| `LLM_PROVIDER` | no | `claude` | `claude` |
 | `ANTHROPIC_API_KEY` | for `claude` | | Claude API key |
 | `ANTHROPIC_MODEL` | no | `claude-opus-5-6` | `claude-haiku-5-5` is much cheaper |
 | `JWT_EXPIRES_IN` | no | `1d` | Token lifetime |
