@@ -1,7 +1,7 @@
 # AI-Powered Knowledge Base Assistant
 
 Upload PDF, TXT or Markdown files and ask questions about them. Answers come from
-Claude, Gemini or a local Ollama model, grounded in the text of the chosen document.
+Claude, grounded in the text of the chosen document.
 
 ## Features
 
@@ -18,20 +18,15 @@ Claude, Gemini or a local Ollama model, grounded in the text of the chosen docum
 ## Setup
 
 Requirements: Node.js 22+, and either MongoDB 6+, Docker, or neither (see `dev:memory`).
-You also need one AI provider:
-
-| `LLM_PROVIDER` | What you need |
-|---|---|
-| `claude` (default) | An API key from <https://platform.claude.com>. Billed per use; a claude.ai subscription does not include it. |
-| `gemini` | A key from <https://aistudio.google.com/apikey> (has a free tier) |
-| `ollama` | [Ollama](https://ollama.com) running locally, then `ollama pull llama3.2`. Free, and documents stay on your machine. |
-| `mock` | Nothing. Returns an excerpt instead of an answer. |
+You also need a Claude API key from <https://platform.claude.com>. It is billed per use, and a
+claude.ai subscription does not include it. Without a key, set `LLM_PROVIDER=mock` to try the app
+with placeholder answers.
 
 ```bash
 git clone <repository-url>
 cd knowledge-base-assistant
 npm run install:all
-cp server/.env.example server/.env      # then fill in JWT_SECRET and your AI key
+cp server/.env.example server/.env      # then fill in JWT_SECRET and ANTHROPIC_API_KEY
 ```
 
 ### Environment variables (`server/.env`)
@@ -40,13 +35,9 @@ cp server/.env.example server/.env      # then fill in JWT_SECRET and your AI ke
 |---|---|---|---|
 | `JWT_SECRET` | yes | | Token signing key, at least 32 characters |
 | `MONGODB_URI` | no | `mongodb://127.0.0.1:27017/kb-assistant` | Database connection |
-| `LLM_PROVIDER` | no | `claude` | `claude`, `gemini`, `ollama` or `mock` |
+| `LLM_PROVIDER` | no | `claude` | `claude` or `mock` |
 | `ANTHROPIC_API_KEY` | for `claude` | | Claude API key |
 | `ANTHROPIC_MODEL` | no | `claude-opus-5-6` | `claude-haiku-5-5` is much cheaper |
-| `GEMINI_API_KEY` | for `gemini` | | Gemini API key |
-| `GEMINI_MODEL` | no | `gemini-3.8-flash` | Model ID |
-| `OLLAMA_URL` | no | `http://127.0.0.1:11434` | Ollama address |
-| `OLLAMA_MODEL` | no | `llama3.2` | A model you have pulled |
 | `JWT_EXPIRES_IN` | no | `1d` | Token lifetime |
 | `PORT` | no | `4000` | API port |
 | `CORS_ORIGIN` | no | | Only if the client is on another origin (also set `VITE_API_URL` when building the client) |
@@ -75,7 +66,7 @@ npm run build && npm start        # API and UI together on http://localhost:4000
 
 ### Docker
 
-Create a `.env` next to `docker-compose.yml` with `JWT_SECRET` and your provider's settings, then:
+Create a `.env` next to `docker-compose.yml` with `JWT_SECRET` and `ANTHROPIC_API_KEY`, then:
 
 ```bash
 docker compose up --build         # http://localhost:4000
@@ -85,8 +76,7 @@ docker compose up --build         # http://localhost:4000
 
 The `Dockerfile` builds one image serving both UI and API. On a host that runs
 Dockerfiles (Render, Railway, Fly.io), point it at this repository, use a MongoDB
-Atlas connection string for `MONGODB_URI`, and set `JWT_SECRET`, `LLM_PROVIDER` and its API key.
-Ollama is only practical locally, since a small host cannot run the model.
+Atlas connection string for `MONGODB_URI`, and set `JWT_SECRET` and `ANTHROPIC_API_KEY`.
 
 ### Tests
 
@@ -95,8 +85,8 @@ npm test
 ```
 
 Covers authentication, user isolation, upload validation, PDF extraction, the
-question flow (with the mock model), retrieval, the AI clients'
-response and error handling, and a database outage. There are no frontend tests yet.
+question flow (with the mock model), retrieval, the Claude client's
+retry and error handling, and a database outage. There are no frontend tests yet.
 
 ## API
 

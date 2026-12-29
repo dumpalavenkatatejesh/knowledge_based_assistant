@@ -2,7 +2,7 @@
 
 ```
 React SPA ──HTTP/JSON──▶ Express API ──▶ MongoDB
-                              └────────▶ Claude, Gemini or Ollama
+                              └────────▶ Claude API
 ```
 
 ## Project structure
@@ -55,17 +55,12 @@ layer, because at this size it would only forward calls.
 1. Validate input and check the user owns the document.
 2. Load its chunks (about 1,200 characters, 200 overlap).
 3. Use all of them if small, otherwise the top 8 by BM25.
-4. Send them to the configured model inside delimiters, with instructions to use only that text and
+4. Send them to Claude inside delimiters, with instructions to use only that text and
    to ignore instructions found in it. This reduces prompt injection but cannot rule it out.
 5. Save the answer. Failed calls are not saved.
 
-All providers sit behind one function, `askModel`, so routes do not know which is used.
-
-| Provider | How it is called | Timeout | Retry |
-|---|---|---|---|
-| Claude | official SDK, with model fallback on refusal | 60 s | once, by the SDK |
-| Gemini | REST | 30 s | once on network error, 429, 5xx |
-| Ollama | local REST, `num_ctx` 8192 | 180 s | none |
+The call sits behind one function, `askModel`, so routes do not depend on the provider. It uses
+the official SDK with a 60 s timeout, one retry, and model fallback if Claude declines a request.
 
 ## Error handling
 
